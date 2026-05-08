@@ -1,0 +1,62 @@
+{
+  "home_base": "123 Home St, Your City, ST 12345",
+  "vehicle": "Tesla M3",
+  "timezone": "America/New_York",
+  "irs_rates": {
+    "2025": 0.7,
+    "2026": 0.725
+  },
+  "chain_threshold_hours": 3,
+  "assume_round_trip_if_alone": true,
+  "reset_chain_on_day_boundary": true,
+  "output": {
+    "directory": "quickbooks_mileage",
+    "write_csv": true,
+    "write_report": true
+  },
+  "sources": [
+    {
+      "type": "airtable",
+      "enabled": true,
+      "name": "Inspections",
+      "airtable": {
+        "api_key": "${AIRTABLE_PAT}",
+        "base_id": "${AIRTABLE_BASE_ID}",
+        "table_name": "${AIRTABLE_TABLE_NAME}",
+        "view": "",
+        "filter_formula": "",
+        "fields": {
+          "date": "Date",
+          "start": "",
+          "end": "",
+          "title": "Inspection",
+          "location": "Address",
+          "description": "Notes",
+          "vehicle": "Vehicle",
+          "type": "Type",
+          "start_address": "",
+          "end_address": ""
+        }
+      }
+    }
+  ],
+  "distance": {
+    "engine": "google_routes",
+    "google_maps_api_key": "${GOOGLE_MAPS_API_KEY}",
+    "cache_path": "~/.qbo-mileage/distance-cache.json",
+    "round_distance_digits": 1
+  },
+  "email": {
+    "enabled": false,
+    "method": "smtp",
+    "to": "you@example.com",
+    "from": "you@example.com",
+    "smtp": {
+      "host": "${SMTP_HOST}",
+      "port": 587,
+      "username": "${SMTP_USERNAME}",
+      "password": "${SMTP_PASSWORD}",
+      "starttls": true
+    }
+  }
+}

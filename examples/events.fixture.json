@@ -1,0 +1,23 @@
+[
+  {
+    "id": "inspection-1",
+    "start": "2026-05-04T09:00:00",
+    "end": "2026-05-04T10:00:00",
+    "title": "Inspection: 123 Main",
+    "location": "123 Main St, Your City, ST"
+  },
+  {
+    "id": "inspection-2",
+    "start": "2026-05-04T10:30:00",
+    "end": "2026-05-04T11:00:00",
+    "title": "Inspection: 456 Oak",
+    "location": "456 Oak Ave, Your City, ST"
+  },
+  {
+    "id": "inspection-3",
+    "start": "2026-05-04T16:00:00",
+    "end": "2026-05-04T17:00:00",
+    "title": "Inspection: 789 Pine",
+    "location": "789 Pine Rd, Your City, ST"
+  }
+]

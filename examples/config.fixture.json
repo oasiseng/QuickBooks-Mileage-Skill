@@ -1,0 +1,34 @@
+{
+  "home_base": "123 Home St, Your City, ST 12345",
+  "vehicle": "Tesla M3",
+  "timezone": "America/New_York",
+  "irs_rates": {
+    "2026": 0.725
+  },
+  "chain_threshold_hours": 3,
+  "assume_round_trip_if_alone": true,
+  "reset_chain_on_day_boundary": true,
+  "sources": [
+    {
+      "type": "fixture",
+      "enabled": true,
+      "name": "demo",
+      "fixture": {
+        "path": "events.fixture.json"
+      }
+    }
+  ],
+  "distance": {
+    "engine": "static",
+    "static_miles": 5,
+    "cache_path": ".demo-cache.json"
+  },
+  "output": {
+    "directory": "quickbooks_mileage",
+    "write_csv": true,
+    "write_report": true
+  },
+  "email": {
+    "enabled": false
+  }
+}
