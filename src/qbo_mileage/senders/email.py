@@ -3,6 +3,7 @@ from __future__ import annotations
 import base64
 import mimetypes
 import smtplib
+import ssl
 from email.message import EmailMessage
 from pathlib import Path
 
@@ -55,7 +56,9 @@ def send_smtp(config: EmailConfig, result: RunResult, attachments: list[Path]) -
     message = build_message(config, result, attachments)
     with smtplib.SMTP(str(host), port, timeout=60) as smtp:
         if settings.get("starttls", True):
-            smtp.starttls()
+            # Explicit context so the server certificate is always verified,
+            # regardless of Python version defaults.
+            smtp.starttls(context=ssl.create_default_context())
         username = settings.get("username")
         password = settings.get("password")
         if username:

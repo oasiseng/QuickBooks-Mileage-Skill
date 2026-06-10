@@ -27,6 +27,14 @@ Generate files:
 python -m qbo_mileage generate --config config.json --month YYYY-MM
 ```
 
+If `python` is not on PATH (common on macOS/Linux), use `python3`. If the
+`qbo_mileage` package is not installed, run the bundled entry point instead,
+which adds the plugin's `src/` folder to the path automatically:
+
+```bash
+python3 skills/qbo-mileage/scripts/run.py generate --config config.json --month YYYY-MM
+```
+
 Outputs are written under the configured output directory, normally
 `quickbooks_mileage/YYYY-MM/`.
 
@@ -36,6 +44,7 @@ Outputs are written under the configured output directory, normally
 - Confirm the configured home base and vehicle.
 - Read `run_report.md` before telling the user the CSV is ready.
 - Surface skipped events, missing addresses, and distance API failures.
+- Confirm PERSONAL legs show a 0.00 deduction in the report.
 - Remind the user that GitHub Actions or cloud/email output is not local-only.
 
 ## Setup guidance

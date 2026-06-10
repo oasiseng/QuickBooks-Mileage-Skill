@@ -68,11 +68,17 @@ class TripBuilder:
 
             if self._starts_new_chain(previous, event):
                 if previous_location:
+                    # The drive home belongs to the event being returned from.
                     legs.append(self._make_leg(previous, previous_location, self.home_base))
                 legs.append(self._make_leg(event, self.home_base, current_location))
             else:
                 if previous_location:
-                    legs.append(self._make_leg(previous, previous_location, current_location))
+                    # The drive between stops belongs to the *destination* event:
+                    # its date, purpose, vehicle, and BUSINESS/PERSONAL type must
+                    # come from the event being driven to, not the one being left.
+                    # Attributing it to `previous` inverted the tax classification
+                    # whenever business and personal stops were mixed in one chain.
+                    legs.append(self._make_leg(event, previous_location, current_location))
             previous = event
             previous_location = current_location
             valid_chain_events += 1

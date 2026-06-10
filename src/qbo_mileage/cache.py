@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+import sys
 from pathlib import Path
 
 
@@ -16,16 +18,28 @@ class DistanceCache:
         if not self.path.exists():
             self._data = {}
             return
-        self._data = {
-            str(key): float(value)
-            for key, value in json.loads(self.path.read_text(encoding="utf-8")).items()
-        }
+        try:
+            raw = json.loads(self.path.read_text(encoding="utf-8"))
+            self._data = {str(key): float(value) for key, value in raw.items()}
+        except (ValueError, OSError, AttributeError) as exc:
+            # A corrupt or unreadable cache should never brick the run.
+            # Start fresh and let the next save overwrite the bad file.
+            print(
+                f"warning: distance cache at {self.path} is unreadable ({exc}); starting with an empty cache",
+                file=sys.stderr,
+            )
+            self._data = {}
+            self._dirty = True
 
     def save(self) -> None:
         if not self._dirty:
             return
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps(self._data, indent=2, sort_keys=True), encoding="utf-8")
+        # Write to a temp file and atomically replace so an interrupted run
+        # can never leave a half-written (corrupt) cache behind.
+        tmp_path = self.path.with_name(self.path.name + ".tmp")
+        tmp_path.write_text(json.dumps(self._data, indent=2, sort_keys=True), encoding="utf-8")
+        os.replace(tmp_path, self.path)
         self._dirty = False
 
     @staticmethod

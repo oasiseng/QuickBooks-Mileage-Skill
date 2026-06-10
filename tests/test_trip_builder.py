@@ -9,7 +9,7 @@ from qbo_mileage.trip_builder import TripBuilder
 TZ = ZoneInfo("America/New_York")
 
 
-def event(event_id, start_hour, end_hour, title, location):
+def event(event_id, start_hour, end_hour, title, location, trip_type=None):
     return CalendarEvent(
         id=event_id,
         start=datetime(2026, 5, 5, start_hour, 0, tzinfo=TZ),
@@ -18,6 +18,7 @@ def event(event_id, start_hour, end_hour, title, location):
         location=location,
         description=None,
         source="test",
+        trip_type=trip_type,
     )
 
 
@@ -46,6 +47,45 @@ class TripBuilderTest(unittest.TestCase):
                 ("789 Pine Rd", "Home"),
             ],
             [(leg.start_address, leg.end_address) for leg in legs],
+        )
+
+    def test_chain_legs_belong_to_destination_event(self):
+        """Regression: intermediate chain legs must take their date, purpose,
+        and BUSINESS/PERSONAL type from the event being driven TO, not the
+        event being left. A personal stop between two inspections previously
+        inverted the classification of both surrounding legs."""
+        builder = TripBuilder(home_base="Home", default_vehicle="Tesla M3")
+        legs, warnings = builder.build(
+            [
+                event("1", 9, 10, "Inspection: 123 Main", "123 Main St"),
+                event("2", 10, 11, "Dentist", "456 Oak Ave", trip_type="Personal"),
+                event("3", 12, 13, "Inspection: 789 Pine", "789 Pine Rd"),
+            ]
+        )
+
+        self.assertEqual([], warnings)
+        self.assertEqual(
+            [
+                ("Home", "123 Main St", "BUSINESS", "Inspection: 123 Main"),
+                ("123 Main St", "456 Oak Ave", "PERSONAL", "Dentist"),
+                ("456 Oak Ave", "789 Pine Rd", "BUSINESS", "Inspection: 789 Pine"),
+                ("789 Pine Rd", "Home", "BUSINESS", "Inspection: 789 Pine"),
+            ],
+            [(leg.start_address, leg.end_address, leg.trip_type, leg.purpose) for leg in legs],
+        )
+
+    def test_chain_leg_dates_follow_destination_event(self):
+        builder = TripBuilder(home_base="Home", default_vehicle="Tesla M3")
+        legs, _ = builder.build(
+            [
+                event("1", 9, 10, "Inspection: 123 Main", "123 Main St"),
+                event("2", 11, 12, "Inspection: 456 Oak", "456 Oak Ave"),
+            ]
+        )
+
+        self.assertEqual(
+            [9, 11, 11],
+            [leg.date.hour for leg in legs],
         )
 
     def test_vehicle_and_personal_tags(self):

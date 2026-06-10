@@ -24,6 +24,12 @@ class GenerateOptions:
 
 def generate(config: MileageConfig, options: GenerateOptions) -> RunResult:
     start, end = month_bounds(options.month, config.timezone)
+
+    rate: float | None = None
+    if not options.skip_distance:
+        # Fail fast on a missing IRS rate before spending any source API calls.
+        rate = config.rate_for_year(start.year)
+
     events: list[CalendarEvent] = []
     warnings: list[RunWarning] = []
 
@@ -50,13 +56,17 @@ def generate(config: MileageConfig, options: GenerateOptions) -> RunResult:
     warnings.extend(build_warnings)
 
     if not options.skip_distance:
-        rate = config.rate_for_year(start.year)
         engine, cache = build_distance_engine(config.distance)
         resolved_legs = []
         for leg in legs:
             try:
                 leg.distance_miles = engine.miles(leg.start_address, leg.end_address)
-                leg.deduction = round(leg.distance_miles * rate, 2)
+                if leg.trip_type == "BUSINESS":
+                    leg.deduction = round(leg.distance_miles * rate, 2)
+                else:
+                    # Personal mileage is not deductible; export 0.00 so the
+                    # CSV never overstates the deduction total.
+                    leg.deduction = 0.0
                 resolved_legs.append(leg)
             except Exception as exc:  # noqa: BLE001 - keep run report useful
                 warnings.append(
